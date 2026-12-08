@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar pinux en tu Mac</title>
+<style>:root{--fondo:#fff;--texto:#17171d;--suave:#5c5c66;--superficie:#f5f5f7;--borde:#8a8a94;--primario:#ff833b}
+@media (prefers-color-scheme:dark){:root{--fondo:#17171d;--texto:#f4f4f6;--suave:#a6a6b0;--superficie:#24252c}}
+body{margin:0 auto;max-width:52rem;padding:2rem 1.25rem 4rem;background:var(--fondo);color:var(--texto);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.9rem;line-height:1.2;border-left:.4rem solid var(--primario);padding-left:.75rem}
+h2{margin-top:2.5rem;font-size:1.35rem}h3{margin-top:1.75rem;font-size:1.1rem}
+a{color:var(--texto);text-underline-offset:.2em}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--superficie);padding:.1em .3em;border-radius:.25rem}
+pre{background:var(--superficie);padding:.9rem 1rem;border-radius:.4rem;overflow-x:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--borde);padding:.45rem .6rem;text-align:left;vertical-align:top}th{background:var(--superficie)}
+tr:target td{outline:.15rem solid var(--primario);outline-offset:-.15rem}
+</style>
+<body>
+<h1 id="instalar-pinux-en-tu-mac">Instalar pinux en tu Mac</h1>
+<!-- raw HTML omitted -->
+<p>Esta guía instala la célula de pinux en tu Mac. La célula corre dentro de una máquina virtual Linux pequeña que el instalador crea y mantiene por ti; tú solo usas el comando <code>pinux</code>. Es una buena vía para probar y para aprender. Para una célula de empresa, lo recomendado es un equipo Linux o un servidor en la UE (ver «Límites»).</p>
+<h2 id="qu-necesitas">Qué necesitas</h2>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Mínimo</th>
+<th>Recomendado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sistema</td>
+<td>macOS 13 Ventura</td>
+<td>El último macOS</td>
+</tr>
+<tr>
+<td>Procesador</td>
+<td>Apple Silicon o Intel (Intel no está probado: ver «Límites»)</td>
+<td>Apple Silicon</td>
+</tr>
+<tr>
+<td>Memoria del Mac</td>
+<td>8 GB (la máquina virtual reserva 4 GB)</td>
+<td>16 GB</td>
+</tr>
+<tr>
+<td>Disco libre</td>
+<td>20 GB. La primera instalación ocupa unos 2,3 GiB, más unos 1,4 GiB de imagen en la caché</td>
+<td>80 GB</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>Salida a internet por HTTPS</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Permisos</td>
+<td><strong>Ninguno de administrador</strong>: todo vive en la carpeta <code>~/.pinux</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>No hace falta Homebrew, Xcode, Docker Desktop ni una cuenta de Apple.</p>
+<h2 id="el-comando">El comando</h2>
+<p>Abre la app Terminal y pega:</p>
+<pre><code class="language-sh">curl -fsSL https://joseaburt.github.io/pinux-releases/install.sh | sh
+</code></pre>
+<p>Es el mismo comando que en Linux: en un Mac, <code>install.sh</code> descarga el instalador de macOS de su versión y solo lo ejecuta si coincide con la suma de control escrita dentro del propio script.</p>
+<ul>
+<li><code>--no-open</code> imprime el enlace de puesta en marcha sin abrir el navegador.</li>
+<li>Si te cortas a medias, <strong>repite el comando</strong>: el progreso se guarda en <code>~/.pinux/install.state</code> y continúa donde se quedó. Con todo instalado, repetirlo tarda unos 7 segundos.</li>
+</ul>
+<h2 id="qu-vas-a-ver">Qué vas a ver</h2>
+<p>La primera vez descarga unos <strong>620 MB</strong> y tarda <strong>de 70 a 115 segundos</strong> hasta el enlace (medido en tres instalaciones en un Apple M3 con red doméstica; depende de tu conexión). Los pasos:</p>
+<ol>
+<li><strong>Comprobaciones del Mac:</strong> versión de macOS, virtualización, memoria, disco, el puerto 7480 y la conexión.</li>
+<li><strong>Lima.</strong> Descarga y comprueba Lima, la herramienta que crea la máquina virtual, en <code>~/.pinux/lima</code>. Va aparte: no toca un Lima o un Colima que ya tengas.</li>
+<li><strong>La máquina <code>pinux</code>.</strong> Una Debian 13 con 2 procesadores y 4 GiB de memoria. <strong>No ve ninguna carpeta de tu Mac</strong>, y de sus puertos solo se abre al Mac el <code>127.0.0.1:7480</code>.</li>
+<li><strong>La célula.</strong> Dentro de la máquina corre el mismo instalador de Linux: Docker Engine, la base de datos y el servicio.</li>
+<li><strong>Mantenerla viva.</strong> Instala un servicio de tu usuario (<code>~/Library/LaunchAgents/dev.pinux.machine.plist</code>) que mantiene el Mac despierto mientras la máquina corre y la vuelve a arrancar si se cae.</li>
+<li><strong>El comando <code>pinux</code>.</strong> Queda en <code>~/.pinux/bin</code>, y añade esa carpeta al <code>PATH</code> en <code>~/.zprofile</code> con una línea marcada para poder quitarla. Abre una terminal nueva para que lo vea.</li>
+<li><strong>El enlace.</strong> Abre <code>http://localhost:7480/setup#…</code> en tu navegador.</li>
+</ol>
+<p>En el navegador:</p>
+<ol>
+<li>Escribe el nombre de la célula y tu nombre y correo.</li>
+<li>Crea tu passkey (Touch ID, o una llave de seguridad).</li>
+<li>Descarga el <strong>kit de recuperación</strong>: un PDF con 3 partes, y bastan 2 para recuperar la célula. Imprímelo y guarda las partes en sitios distintos.</li>
+<li>Marca «Lo he guardado». Hasta entonces la consola no se abre.</li>
+</ol>
+<p>El enlace sirve una sola vez. Si lo pierdes: <code>pinux setup-link</code>.</p>
+<p><strong>Navegador:</strong> la puesta en marcha se abrió con el navegador que tengas por defecto. Se probó con Chromium (la base de Chrome y Edge) y una passkey simulada; en Firefox y Safari solo se comprobó que ofrecen lo necesario. Con <strong>Safari</strong> y Touch ID reales todavía no lo ha probado nadie. Si Safari no te deja crear la passkey, copia el enlace y ábrelo en Chrome, Edge o Firefox.</p>
+<h2 id="qu-hacer-con-cada-aviso">Qué hacer con cada aviso</h2>
+<p>Cada problema sale con un código que no cambia. <code>pinux doctor</code> repite las comprobaciones cuando quieras.</p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Qué significa</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr id="macos.old">
+<td><code>macos.old</code></td>
+<td>Tu macOS es anterior a la 13.</td>
+<td>Actualiza macOS, o usa un equipo Linux o un servidor.</td>
+</tr>
+<tr id="virtualization.unavailable">
+<td><code>virtualization.unavailable</code></td>
+<td>Este Mac no ofrece virtualización (por ejemplo, ya es una máquina virtual).</td>
+<td>Usa otro equipo.</td>
+</tr>
+<tr id="memory.low">
+<td><code>memory.low</code></td>
+<td>El Mac tiene menos de 8 GB de memoria.</td>
+<td>Usa un equipo con más memoria.</td>
+</tr>
+<tr id="disk.low">
+<td><code>disk.low</code></td>
+<td>Hay menos de 20 GB libres.</td>
+<td>Libera espacio y repite el comando.</td>
+</tr>
+<tr id="port.taken">
+<td><code>port.taken</code></td>
+<td>Otro programa usa el puerto 7480 de tu Mac. El mensaje dice cuál.</td>
+<td>Páralo y repite el comando.</td>
+</tr>
+<tr id="network.no-egress">
+<td><code>network.no-egress</code></td>
+<td>No hay conexión HTTPS a GitHub, o dentro de la máquina a Docker Hub.</td>
+<td>Revisa la conexión. Algunas VPN rompen la red de las máquinas virtuales: desconéctala e inténtalo de nuevo.</td>
+</tr>
+<tr id="lima.path-too-long">
+<td><code>lima.path-too-long</code></td>
+<td>La ruta de tu carpeta personal es tan larga que macOS rechaza los sockets de la máquina (104 caracteres como máximo).</td>
+<td>Usa un usuario con un nombre más corto. El instalador para antes de crear nada.</td>
+</tr>
+<tr id="lima.unsigned">
+<td><code>lima.unsigned</code></td>
+<td>Lima no traía el permiso de virtualización.</td>
+<td>Nada: el instalador lo firma por sí mismo. Es un aviso.</td>
+</tr>
+<tr id="machine.stopped">
+<td><code>machine.stopped</code></td>
+<td>La máquina virtual no corre.</td>
+<td><code>pinux machine start</code>.</td>
+</tr>
+<tr id="sleep.lid">
+<td><code>sleep.lid</code></td>
+<td>Es un portátil sin corriente o con la tapa cerrada.</td>
+<td>Aviso: un portátil no es un buen ancla, porque se duerme. Déjalo enchufado y con la tapa abierta.</td>
+</tr>
+<tr id="console.unreachable">
+<td><code>console.unreachable</code></td>
+<td>La consola no responde en <code>127.0.0.1:7480</code>.</td>
+<td>Mira <code>pinux machine status</code>; si la máquina corre, <code>pinux doctor</code> dice qué falla dentro.</td>
+</tr>
+<tr id="cell.not-installed">
+<td><code>cell.not-installed</code></td>
+<td>No hay ninguna célula en la máquina; solo corrieron las comprobaciones previas.</td>
+<td>Instálala, o ignóralo si solo querías comprobar el Mac.</td>
+</tr>
+<tr id="install.checksum-mismatch">
+<td><code>install.checksum-mismatch</code></td>
+<td>Lo descargado no coincide con la suma de control. No se instaló nada.</td>
+<td>Repite el comando. Si vuelve a salir, avísanos: no sigas.</td>
+</tr>
+<tr id="install.step-failed">
+<td><code>install.step-failed</code></td>
+<td>Falló un paso. Se muestran sus últimas líneas.</td>
+<td>Arregla la causa que dicen y repite el comando: continúa donde se quedó.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="avisos-que-vienen-de-dentro-de-la-mquina-virtual">Avisos que vienen de dentro de la máquina virtual</h3>
+<p><code>pinux doctor</code> también ejecuta las comprobaciones de Linux dentro de la máquina. Estos son los que pueden salir en un Mac:</p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Qué significa</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr id="docker.unreachable">
+<td><code>docker.unreachable</code></td>
+<td>Docker no responde dentro de la máquina.</td>
+<td><code>pinux machine stop</code> y <code>pinux machine start</code>. Si sigue, <code>pinux doctor</code> da el detalle.</td>
+</tr>
+<tr id="service.inactive">
+<td><code>service.inactive</code></td>
+<td>El servicio de pinux no corre dentro de la máquina.</td>
+<td><code>pinux machine start</code>; si falla, repite el comando de instalación.</td>
+</tr>
+<tr id="data.engine.down">
+<td><code>data.engine.down</code></td>
+<td>La base de datos no acepta conexiones.</td>
+<td>Igual que el anterior.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="comprobar-que-va-bien">Comprobar que va bien</h2>
+<pre><code class="language-sh">pinux status    # nodos, apps y alertas
+pinux doctor    # las comprobaciones, con su código
+</code></pre>
+<ul>
+<li>Parar y arrancar: <code>pinux machine stop</code> y <code>pinux machine start</code>. Si paras la máquina y reinicias el Mac, sigue parada hasta que la arranques.</li>
+<li>Actualizar la célula: <code>pinux upgrade</code>. Para actualizar Lima, repite el comando de instalación.</li>
+</ul>
+<h2 id="desinstalar">Desinstalar</h2>
+<pre><code class="language-sh">pinux uninstall
+</code></pre>
+<ol>
+<li>Exporta la célula y <strong>copia la exportación a tu Mac</strong> (<code>~/pinux-export-&lt;fecha&gt;.tar.gz</code>), comprobando que es idéntica. Si algo falla, no se borra nada.</li>
+<li>Te pregunta. Si contestas que no, no se borra nada y la exportación queda en tu carpeta personal.</li>
+<li>Si contestas que sí, borra la máquina virtual, el servicio, <code>~/.pinux</code>, la línea del <code>PATH</code> y la imagen de Debian de la caché de Lima. Nada más: un Lima o un Colima tuyos quedan como estaban.</li>
+</ol>
+<p>Tu exportación se queda en tu carpeta personal. Guárdala: es lo que te permite recuperar la célula.</p>
+<h2 id="lmites">Límites</h2>
+<ul>
+<li><strong>La célula corre mientras haya una sesión iniciada en el Mac.</strong> Es un servicio de tu usuario. Si el Mac se reinicia y nadie inicia sesión, la célula no arranca.</li>
+<li><strong>Durabilidad medida, no prometida.</strong> Los datos pasan por el disco virtual de la máquina. Con escrituras continuas y un <code>kill -9</code> de los procesos de Lima no se perdió ninguna escritura confirmada en dos ejecuciones (485 y 515 escrituras). Son dos ejecuciones en un solo Mac. No se probó cortar la corriente ni llenar el disco. No se promete lo mismo que en Linux.</li>
+<li><strong>Un portátil no es un ancla.</strong> Se duerme y se va. Para una célula de empresa usa un equipo Linux o un servidor en la UE.</li>
+<li><strong>VPN.</strong> Algunos clientes VPN rompen la red de la máquina virtual. Con una activa no se ha probado nada.</li>
+<li><strong>Intel.</strong> Lima lo soporta desde macOS 13, pero no se ha probado en un Mac con Intel: solo hay medidas en Apple Silicon.</li>
+<li><strong>Safari.</strong> Sin verificar con una passkey real (ver arriba).</li>
+<li>El aislamiento de la máquina (sin carpetas del Mac, un solo puerto abierto) es una barrera del sistema, no una caja fuerte: pinux no protege un Mac donde otra persona tiene tu usuario.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar pinux en Windows</title>
+<style>:root{--fondo:#fff;--texto:#17171d;--suave:#5c5c66;--superficie:#f5f5f7;--borde:#8a8a94;--primario:#ff833b}
+@media (prefers-color-scheme:dark){:root{--fondo:#17171d;--texto:#f4f4f6;--suave:#a6a6b0;--superficie:#24252c}}
+body{margin:0 auto;max-width:52rem;padding:2rem 1.25rem 4rem;background:var(--fondo);color:var(--texto);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.9rem;line-height:1.2;border-left:.4rem solid var(--primario);padding-left:.75rem}
+h2{margin-top:2.5rem;font-size:1.35rem}h3{margin-top:1.75rem;font-size:1.1rem}
+a{color:var(--texto);text-underline-offset:.2em}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--superficie);padding:.1em .3em;border-radius:.25rem}
+pre{background:var(--superficie);padding:.9rem 1rem;border-radius:.4rem;overflow-x:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--borde);padding:.45rem .6rem;text-align:left;vertical-align:top}th{background:var(--superficie)}
+tr:target td{outline:.15rem solid var(--primario);outline-offset:-.15rem}
+</style>
+<body>
+<h1 id="instalar-pinux-en-windows">Instalar pinux en Windows</h1>
+<!-- raw HTML omitted -->
+<p>Esta guía instala la célula de pinux en un PC con Windows. La célula corre en una distribución Linux propia dentro de WSL2 (la función de Windows para ejecutar Linux), separada de tus otras distribuciones. En tu Windows solo se escriben archivos de texto: pinux no instala ningún programa propio, así que no hay firma de código ni aviso de SmartScreen.</p>
+<p><strong>Dónde estamos.</strong> El instalador de Windows se probó con un <code>wsl.exe</code> simulado (73 pruebas automáticas), pero <strong>todavía no lo ha recorrido una persona en un PC real</strong>: este instalador se escribió sin poder ejecutar WSL2. Si lo pruebas, cuéntanos qué pasó y en qué PC: es lo que falta para quitar este aviso.</p>
+<p>Windows es la vía de <strong>mejor esfuerzo</strong>: la célula corre solo mientras tienes la sesión iniciada. Para una célula de empresa, lo recomendado es un equipo Linux o un servidor en la UE.</p>
+<h2 id="qu-necesitas">Qué necesitas</h2>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Mínimo</th>
+<th>Recomendado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sistema</td>
+<td>Windows 10 22H2 (compilación 19045) o Windows 11. <strong>Home vale</strong></td>
+<td>Windows 11</td>
+</tr>
+<tr>
+<td>Procesador</td>
+<td>x64 o arm64, con la <strong>virtualización activada</strong> en la BIOS/UEFI</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Memoria</td>
+<td>8 GB</td>
+<td>16 GB</td>
+</tr>
+<tr>
+<td>Disco libre</td>
+<td>30 GB en la unidad de <code>%LOCALAPPDATA%</code></td>
+<td>80 GB</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>Salida a internet por HTTPS</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Permisos</td>
+<td>Un usuario normal. <strong>Un solo aviso de administrador (UAC), solo si falta WSL</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="el-comando">El comando</h2>
+<p>Abre PowerShell (el de Windows sirve; <strong>no hace falta abrirlo como administrador</strong>) y pega:</p>
+<pre><code class="language-powershell">irm https://joseaburt.github.io/pinux-releases/install.ps1 | iex
+</code></pre>
+<ul>
+<li>
+<p>Si aparece un error de canal seguro (TLS) en un Windows PowerShell 5.1 antiguo, activa TLS 1.2 primero y repite:</p>
+<pre><code class="language-powershell">[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+irm https://joseaburt.github.io/pinux-releases/install.ps1 | iex
+</code></pre>
+</li>
+<li>
+<p>Con <code>irm | iex</code> no se pueden pasar argumentos, así que las opciones van en variables de entorno, antes del comando: <code>$env:PINUX_YES = '1'</code> responde que sí a todo, <code>$env:PINUX_JSON = '1'</code> emite una línea JSON por paso, <code>$env:PINUX_NAME</code> cambia el nombre de la distribución (<code>pinux</code> por defecto).</p>
+</li>
+<li>
+<p>Si te cortas a medias, <strong>repite el comando</strong>: el progreso se guarda en <code>%LOCALAPPDATA%\pinux\install.state</code>, también después de un reinicio.</p>
+</li>
+</ul>
+<h2 id="qu-vas-a-ver">Qué vas a ver</h2>
+<ol>
+<li><strong>Comprobaciones de Windows:</strong> versión, procesador, virtualización, memoria, disco, el puerto 7480 y la conexión. Si ya tienes una distribución llamada <code>pinux</code> que no es de pinux, para sin tocarla.</li>
+<li><strong>WSL.</strong> Si no lo tienes, lo instala: aquí sale <strong>el único aviso de administrador</strong> (UAC). Si ya lo tienes pero es antiguo, lo actualiza. Si Windows pide reiniciar, el instalador lo dice, deja anotado que debe seguir y, <strong>cuando reinicias e inicias sesión, abre PowerShell y continúa solo</strong>.</li>
+<li><strong>Debian.</strong> Descarga el sistema de archivos de Debian 13 (fijado por su suma de control), lo importa como la distribución <code>pinux</code> y le instala systemd.</li>
+<li><strong>Aislamiento.</strong> Configura la distribución para que <strong>no vea <code>C:\</code></strong> ni pueda lanzar programas de Windows. Lo comprueba, y si ve algo no instala la célula. No toca tu archivo <code>.wslconfig</code>.</li>
+<li><strong>La célula.</strong> Dentro corre el mismo instalador de Linux, que baja Docker Engine y la base de datos.</li>
+<li><strong>Mantenerla viva.</strong> Crea una tarea programada de tu usuario que, al iniciar sesión, mantiene la distribución abierta sin ventana.</li>
+<li><strong>Suspensión.</strong> Si el PC se duerme con corriente, lo dice y te ofrece desactivarlo. Solo lo cambia si aceptas.</li>
+<li><strong>El comando <code>pinux</code>.</strong> Lo deja en <code>%LOCALAPPDATA%\pinux\bin</code> y añade esa carpeta a tu <code>PATH</code> (el tuyo, no el del sistema). Abre una ventana de PowerShell nueva para que lo vea.</li>
+<li><strong>El enlace.</strong> Comprueba que <code>http://localhost:7480</code> responde desde Windows y abre <code>http://localhost:7480/setup#…</code> en tu navegador.</li>
+</ol>
+<p>En el navegador:</p>
+<ol>
+<li>Escribe el nombre de la célula y tu nombre y correo.</li>
+<li>Crea tu passkey (Windows Hello con PIN o huella, o una llave de seguridad).</li>
+<li>Descarga el <strong>kit de recuperación</strong>: un PDF con 3 partes, y bastan 2 para recuperar la célula. Imprímelo y guarda las partes en sitios distintos.</li>
+<li>Marca «Lo he guardado». Hasta entonces la consola no se abre.</li>
+</ol>
+<p>El enlace sirve una sola vez. Si lo pierdes: <code>pinux setup-link</code>.</p>
+<h2 id="qu-hacer-con-cada-aviso">Qué hacer con cada aviso</h2>
+<p>Cada problema sale con un código que no cambia. <code>pinux doctor</code> repite las comprobaciones cuando quieras.</p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Qué significa</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr id="windows.old">
+<td><code>windows.old</code></td>
+<td>Tu Windows es anterior a Windows 10 22H2.</td>
+<td>Actualiza Windows, o usa un equipo Linux o un servidor.</td>
+</tr>
+<tr id="arch.unsupported">
+<td><code>arch.unsupported</code></td>
+<td>El procesador no es x64 ni arm64.</td>
+<td>No hay versión para este PC.</td>
+</tr>
+<tr id="virtualization.disabled">
+<td><code>virtualization.disabled</code></td>
+<td>La virtualización está apagada en el firmware del PC.</td>
+<td>Actívala en la BIOS/UEFI: ver «Cómo activar la virtualización en la BIOS», abajo.</td>
+</tr>
+<tr id="memory.low">
+<td><code>memory.low</code></td>
+<td>El PC tiene menos de 8 GB de memoria.</td>
+<td>Usa un PC con más memoria.</td>
+</tr>
+<tr id="disk.low">
+<td><code>disk.low</code></td>
+<td>Hay menos de 30 GB libres en la unidad de <code>%LOCALAPPDATA%</code>.</td>
+<td>Libera espacio y repite el comando.</td>
+</tr>
+<tr id="port.taken">
+<td><code>port.taken</code></td>
+<td>Otro programa usa el puerto 7480 de tu PC. El mensaje dice cuál.</td>
+<td>Ciérralo y repite el comando.</td>
+</tr>
+<tr id="network.no-egress">
+<td><code>network.no-egress</code></td>
+<td>No hay conexión HTTPS a GitHub o a la fuente de Debian.</td>
+<td>Revisa la conexión, el cortafuegos o el proxy.</td>
+</tr>
+<tr id="wsl.missing">
+<td><code>wsl.missing</code></td>
+<td>WSL no está instalado.</td>
+<td>Aviso: el instalador lo instala y pide permiso de administrador (UAC). Acéptalo.</td>
+</tr>
+<tr id="wsl.old">
+<td><code>wsl.old</code></td>
+<td>Tu WSL es más antiguo que el mínimo.</td>
+<td>Aviso: el instalador ejecuta <code>wsl --update</code> por sí mismo.</td>
+</tr>
+<tr id="wsl.reboot-pending">
+<td><code>wsl.reboot-pending</code></td>
+<td>Windows necesita reiniciarse.</td>
+<td>Reinicia e inicia sesión: se abre PowerShell y el comando sigue solo.</td>
+</tr>
+<tr id="distro.conflict">
+<td><code>distro.conflict</code></td>
+<td>Ya existe una distribución <code>pinux</code> que no es de pinux.</td>
+<td>pinux no la toca. Renómbrala, o elige otro nombre con <code>$env:PINUX_NAME</code>.</td>
+</tr>
+<tr id="systemd.missing">
+<td><code>systemd.missing</code></td>
+<td>La distribución no arrancó con systemd en 60 segundos.</td>
+<td>Actualiza WSL (<code>wsl --update</code>) y repite el comando.</td>
+</tr>
+<tr id="localhost.unreachable">
+<td><code>localhost.unreachable</code></td>
+<td>La consola responde dentro de WSL pero no en el <code>localhost</code> de Windows.</td>
+<td>Sigue los pasos de abajo. La consola <strong>no</strong> se abre en ningún otro sitio.</td>
+</tr>
+<tr id="console.unreachable">
+<td><code>console.unreachable</code></td>
+<td>La consola no responde ni dentro de la distribución.</td>
+<td>Mira su registro: <code>wsl -d pinux -u root --exec journalctl -u pinux</code>.</td>
+</tr>
+<tr id="machine.stopped">
+<td><code>machine.stopped</code></td>
+<td>La distribución <code>pinux</code> no corre.</td>
+<td>Aviso: <code>pinux machine start</code>.</td>
+</tr>
+<tr id="sleep.enabled">
+<td><code>sleep.enabled</code></td>
+<td>El PC se suspende solo con corriente.</td>
+<td>Aviso: desactiva la suspensión (el instalador te lo ofrece), porque con el PC dormido la célula no corre.</td>
+</tr>
+<tr id="session.required">
+<td><code>session.required</code></td>
+<td>La célula corre solo con tu sesión iniciada.</td>
+<td>Información: es un límite de WSL. Para un ancla que no se para, usa un equipo Linux o un servidor.</td>
+</tr>
+<tr id="install.checksum-mismatch">
+<td><code>install.checksum-mismatch</code></td>
+<td>Lo descargado no coincide con la suma de control. No se importó nada.</td>
+<td>Repite el comando. Si vuelve a salir, avísanos: no sigas.</td>
+</tr>
+<tr id="install.version-unknown">
+<td><code>install.version-unknown</code></td>
+<td>Pediste una versión distinta de la del script.</td>
+<td>Usa el <code>install.ps1</code> publicado con esa versión.</td>
+</tr>
+<tr id="install.step-failed">
+<td><code>install.step-failed</code></td>
+<td>Falló un paso. Se muestra su mensaje.</td>
+<td>Arregla la causa que dice y repite el comando: continúa donde se quedó.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cmo-activar-la-virtualizacin-en-la-bios">Cómo activar la virtualización en la BIOS</h3>
+<p>Si ves <code>virtualization.disabled</code>, el PC tiene la virtualización apagada. Se activa en el firmware, no en Windows:</p>
+<ol>
+<li>Reinicia el PC y entra en la BIOS/UEFI. La tecla depende de la marca: normalmente <code>F2</code>, <code>Supr</code>, <code>F10</code> o <code>Esc</code> justo al encender. En Windows 11 también: Configuración → Sistema → Recuperación → Inicio avanzado → Reiniciar ahora → Solucionar problemas → Opciones avanzadas → Configuración de firmware UEFI.</li>
+<li>Busca la opción. En Intel se llama <strong>Intel Virtualization Technology</strong> o <strong>VT-x</strong>; en AMD, <strong>SVM Mode</strong> o <strong>AMD-V</strong>. Suele estar en «Advanced», «CPU Configuration» o «Security».</li>
+<li>Ponla en <strong>Enabled</strong>, guarda (normalmente <code>F10</code>) y sal.</li>
+<li>Cuando Windows arranque, repite el comando.</li>
+</ol>
+<p>Si tu PC es de una empresa, es posible que una política bloquee la virtualización: en ese caso no se puede instalar, y el aviso es correcto.</p>
+<h3 id="si-sale-localhostunreachable">Si sale <code>localhost.unreachable</code></h3>
+<ol>
+<li>En PowerShell ejecuta <code>wsl --shutdown</code> y luego <code>pinux machine start</code>.</li>
+<li>Abre <code>%USERPROFILE%\.wslconfig</code> si existe y mira si tiene <code>networkingMode=mirrored</code> o <code>localhostForwarding=false</code>. pinux no cambia ese archivo, porque afectaría a tus otras distribuciones: cambiarlo es decisión tuya.</li>
+<li>Comprueba que una VPN o el cortafuegos no bloquean <code>localhost</code>.</li>
+</ol>
+<h3 id="avisos-que-vienen-de-dentro-de-la-distribucin">Avisos que vienen de dentro de la distribución</h3>
+<p><code>pinux doctor</code> también ejecuta las comprobaciones de Linux dentro de la distribución. Estos son los que pueden salir en Windows:</p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Qué significa</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr id="docker.unreachable">
+<td><code>docker.unreachable</code></td>
+<td>Docker no responde dentro de la distribución.</td>
+<td><code>pinux machine stop</code> y <code>pinux machine start</code>. Si sigue, <code>pinux doctor</code> da el detalle.</td>
+</tr>
+<tr id="service.inactive">
+<td><code>service.inactive</code></td>
+<td>El servicio de pinux no corre.</td>
+<td><code>pinux machine start</code>; si falla, repite el comando de instalación.</td>
+</tr>
+<tr id="data.engine.down">
+<td><code>data.engine.down</code></td>
+<td>La base de datos no acepta conexiones.</td>
+<td>Igual que el anterior.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="comprobar-que-va-bien">Comprobar que va bien</h2>
+<pre><code class="language-powershell">pinux status    # nodos, apps y alertas
+pinux doctor    # las comprobaciones, con su código
+</code></pre>
+<ul>
+<li>Parar y arrancar: <code>pinux machine stop</code> y <code>pinux machine start</code>.</li>
+<li>Actualizar la célula: <code>pinux upgrade</code>.</li>
+</ul>
+<h2 id="desinstalar">Desinstalar</h2>
+<pre><code class="language-powershell">pinux uninstall
+</code></pre>
+<ol>
+<li>Exporta la célula y <strong>copia la exportación a tu carpeta de usuario</strong> (<code>%USERPROFILE%\pinux-export-&lt;fecha&gt;.tar.gz</code>) byte a byte. Si el export o la copia fallan, no se borra nada.</li>
+<li>Te pregunta. Si contestas que sí, quita la distribución <code>pinux</code>, la tarea programada, <code>%LOCALAPPDATA%\pinux</code> y la entrada del <code>PATH</code>.</li>
+<li><strong>WSL se queda instalado.</strong> Para quitarlo también, usa las características de Windows o <code>wsl --uninstall</code>.</li>
+</ol>
+<p>Tu exportación se queda en tu carpeta de usuario. Guárdala: es lo que te permite recuperar la célula.</p>
+<h2 id="lmites">Límites</h2>
+<ul>
+<li><strong>La célula corre solo con tu sesión iniciada.</strong> WSL es una función de usuario. Si Windows Update reinicia el PC, la célula vuelve cuando alguien inicia sesión.</li>
+<li><strong>No es un ancla recomendada.</strong> Si este PC va a ser la única máquina de la célula, usa mejor un equipo Linux o un servidor en la UE.</li>
+<li><strong>Sin probar en un PC real.</strong> Lo que dice esta guía sobre WSL2 sigue sin verificar hasta que una persona haga la prueba en un PC real. Tampoco se han medido el tiempo ni la memoria en Windows.</li>
+<li><strong>Ordenadores de empresa</strong> con la virtualización bloqueada por política: no se puede instalar.</li>
+<li><strong>El aislamiento</strong> (sin <code>C:\</code> ni programas de Windows dentro) lo aplica WSL con la configuración de la distribución. Es una barrera, no una caja fuerte, y no protege un PC donde otra persona usa tu cuenta.</li>
+</ul>
+</body>
+</html>

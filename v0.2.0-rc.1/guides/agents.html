@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing pinux with an AI agent</title>
+<style>:root{--fondo:#fff;--texto:#17171d;--suave:#5c5c66;--superficie:#f5f5f7;--borde:#8a8a94;--primario:#ff833b}
+@media (prefers-color-scheme:dark){:root{--fondo:#17171d;--texto:#f4f4f6;--suave:#a6a6b0;--superficie:#24252c}}
+body{margin:0 auto;max-width:52rem;padding:2rem 1.25rem 4rem;background:var(--fondo);color:var(--texto);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.9rem;line-height:1.2;border-left:.4rem solid var(--primario);padding-left:.75rem}
+h2{margin-top:2.5rem;font-size:1.35rem}h3{margin-top:1.75rem;font-size:1.1rem}
+a{color:var(--texto);text-underline-offset:.2em}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--superficie);padding:.1em .3em;border-radius:.25rem}
+pre{background:var(--superficie);padding:.9rem 1rem;border-radius:.4rem;overflow-x:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--borde);padding:.45rem .6rem;text-align:left;vertical-align:top}th{background:var(--superficie)}
+tr:target td{outline:.15rem solid var(--primario);outline-offset:-.15rem}
+</style>
+<body>
+<h1 id="installing-pinux-with-an-ai-agent">Installing pinux with an AI agent</h1>
+<!-- raw HTML omitted -->
+<p>This guide is for an AI agent that installs pinux on a person's machine, and for the person who watches. It says which commands to run, in which order, what each one prints, who does what, and when to stop and ask. The step-by-step guides for people are <a href="linux.es.html">Linux</a>, <a href="macos.es.html">macOS</a> and <a href="windows.es.html">Windows</a> (in Spanish); the full list of codes, generated from the registry, is <a href="doctor-codes.html"><code>doctor-codes.md</code></a>.</p>
+<h2 id="rules-for-the-agent">Rules for the agent</h2>
+<ol>
+<li><strong>Run only the install line of the system you are on, and nothing else from the internet.</strong> The scripts carry the SHA-256 sums of their version and refuse a file that does not match. Do not download the archives yourself, and do not edit the script.</li>
+<li><strong>Never create the person's passkey, and never open, read, store or print the recovery kit.</strong> They belong to the person. You may start the set-up; the person finishes it.</li>
+<li><strong>Never run an installer as a different user than the one the person chose, and never add <code>sudo</code> to a command that does not need it.</strong> On Linux the script asks for <code>sudo</code> itself, once, and says what it will do with it.</li>
+<li><strong>Do not work around a code.</strong> If a command stops with a code, read its row below, do what it says, and run the same command again: the install continues where it stopped. If the fix is not in your table, stop and report the code and the message.</li>
+<li><strong>Stop and ask the person</strong> in the cases of <a href="#when-to-stop-and-ask-the-person">«When to stop»</a>. Do not guess a password, a BIOS setting or an answer to a question the person did not delegate.</li>
+<li><strong>Say what was not stopped.</strong> At the end, tell the person the limits of the system they installed on (see <a href="#limits-to-tell-the-person">«Limits to tell the person»</a>).</li>
+</ol>
+<h2 id="the-order-of-the-commands">The order of the commands</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Who</th>
+<th>What</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Agent</td>
+<td>Find the system: <code>uname -s</code> (Linux, Darwin) or <code>$PSVersionTable</code> (Windows).</td>
+<td>Windows has no <code>uname</code>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Agent</td>
+<td>Check the requirements of the guide for that system.</td>
+<td>Memory, free disk, architecture; see below.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Agent</td>
+<td>Run the install line (below) with <code>--yes --json</code>.</td>
+<td>One JSON line per step.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Agent</td>
+<td>Read the last line of each step; handle a code from its row.</td>
+<td>Repeat the same command after a fix.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Person</strong></td>
+<td>Open the set-up link, name the cell, create the passkey, save the recovery kit.</td>
+<td>The link works once.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Agent</td>
+<td><code>pinux status</code> and <code>pinux doctor --json</code>.</td>
+<td>Both exit 0 when all is well.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Agent</td>
+<td>Tell the person what they have and its limits.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-install-line">The install line</h3>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux, macOS</td>
+<td><code>curl -fsSL https://joseaburt.github.io/pinux-releases/install.sh | sh -s -- --yes --json</code></td>
+</tr>
+<tr>
+<td>Windows (PowerShell)</td>
+<td><code>$env:PINUX_YES = '1'; $env:PINUX_JSON = '1'; irm https://joseaburt.github.io/pinux-releases/install.ps1 | iex</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>On a Mac the same <code>install.sh</code> hands over to the macOS installer (it checks it against a sum written inside itself). Add <code>--no-open</code> so it prints the link instead of opening the browser, which is what you want when the person is not at the screen.</li>
+<li><code>irm | iex</code> takes no arguments, so Windows options are environment variables: <code>PINUX_YES</code>, <code>PINUX_JSON</code>, <code>PINUX_NAME</code> (name of the WSL distribution, <code>pinux</code> by default), <code>PINUX_RELEASE</code>, <code>PINUX_VERSION</code>. The script never calls <code>exit</code> (that would close the person's window): read the exit code from <code>$LASTEXITCODE</code>.</li>
+<li><code>--version vX.Y.Z</code> pins a version, with the <code>install.sh</code> published for it. Without a terminal and without <code>--yes</code>, the script stops with <code>install.no-terminal</code>.</li>
+</ul>
+<h3 id="requirements">Requirements</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Linux</th>
+<th>macOS</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System</td>
+<td>Debian 12 or 13, Ubuntu 22.04 or 24.04, with systemd</td>
+<td>macOS 13 or later</td>
+<td>Windows 10 22H2 (build 19045) or Windows 11</td>
+</tr>
+<tr>
+<td>Processor</td>
+<td>amd64 or arm64</td>
+<td>Apple Silicon (Intel is not tested)</td>
+<td>x64 or arm64, virtualisation on in the firmware</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>4 GB (8 GB advised)</td>
+<td>8 GB (the VM takes 4 GB)</td>
+<td>8 GB</td>
+</tr>
+<tr>
+<td>Free disk</td>
+<td>20 GB</td>
+<td>20 GB</td>
+<td>30 GB on the drive of <code>%LOCALAPPDATA%</code></td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td><code>sudo</code> or root</td>
+<td>none</td>
+<td>none, except one UAC prompt if WSL is missing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what---json-prints">What <code>--json</code> prints</h2>
+<p>One JSON object per line on standard output, in this shape:</p>
+<pre><code class="language-json">{&quot;step&quot;:&quot;download&quot;,&quot;status&quot;:&quot;ok&quot;,&quot;message&quot;:&quot;Downloaded pinux-linux-arm64.tar.gz (12 MB), checksum ok&quot;}
+{&quot;step&quot;:&quot;doctor&quot;,&quot;status&quot;:&quot;warning&quot;,&quot;code&quot;:&quot;memory.low&quot;,&quot;message&quot;:&quot;…&quot;}
+{&quot;step&quot;:&quot;link&quot;,&quot;status&quot;:&quot;ok&quot;,&quot;message&quot;:&quot;Open this link to finish (it works once)&quot;,&quot;url&quot;:&quot;http://localhost:7480/setup#…&quot;}
+</code></pre>
+<ul>
+<li><code>status</code> is <code>ok</code>, <code>skipped</code>, <code>warning</code> or <code>error</code>. An <code>error</code> is the last line: the script exits with a non-zero code.</li>
+<li><code>code</code> is present on warnings and errors. It is one of the codes of the tables below, and it never changes its name.</li>
+<li><code>url</code> is present on the <code>link</code> step (the one-time set-up link) and on <code>tunnel</code> (how to reach it over SSH).</li>
+<li>The Linux steps, in order: <code>sudo</code>, <code>system</code>, <code>packages</code> (only when <code>curl</code> was missing), <code>download</code>, <code>doctor</code>, <code>docker</code>, <code>files</code>, <code>node</code>, <code>link</code>, <code>tunnel</code> (over SSH only), and <code>done</code>. The macOS and Windows installers emit their own steps before and around them.</li>
+<li><code>pinux doctor --json</code> prints one line per result: <code>{&quot;code&quot;,&quot;level&quot;,&quot;message&quot;,&quot;fix&quot;}</code>; the schema is <code>deploy/doctor-result.schema.json</code> in the repository. The exit code is 1 when any result is an <code>error</code>, 0 when there are none or only warnings, and 2 for a wrong use of the command.</li>
+</ul>
+<h2 id="the-codes">The codes</h2>
+<p>The levels: an <code>error</code> stops the install; a <code>warning</code> is shown and the install goes on; <code>info</code> is worth knowing. <strong>The Agent column says who acts.</strong> Where it says «Person», stop and ask.</p>
+<h3 id="any-system">Any system</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Level</th>
+<th>Agent</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="install.checksum-mismatch">
+<td><code>install.checksum-mismatch</code></td>
+<td>error</td>
+<td>Agent</td>
+<td>The download does not match the sum written in the script and nothing was installed. Run the command again once. If it repeats, stop and report it: do not go around the check.</td>
+</tr>
+<tr id="install.step-failed">
+<td><code>install.step-failed</code></td>
+<td>error</td>
+<td>Agent</td>
+<td>Read the output of the step, fix its cause and run the same command again: it continues where it stopped.</td>
+</tr>
+<tr id="install.version-unknown">
+<td><code>install.version-unknown</code></td>
+<td>error</td>
+<td>Agent</td>
+<td><code>--version</code> is not the version the script carries. Use the script published with that version, or drop <code>--version</code>.</td>
+</tr>
+<tr id="memory.low">
+<td><code>memory.low</code></td>
+<td>error, warning</td>
+<td>Person</td>
+<td>Below the minimum (an error), or below 8 GB on Linux (a warning). More memory is a decision about the person's machine: report it.</td>
+</tr>
+<tr id="disk.low">
+<td><code>disk.low</code></td>
+<td>error</td>
+<td>Agent, then Person</td>
+<td>Free space is the person's call: list what you found, do not delete files you did not create. On Linux you may choose another disk with <code>--dir</code> if the person says which.</td>
+</tr>
+<tr id="port.taken">
+<td><code>port.taken</code></td>
+<td>error</td>
+<td>Person</td>
+<td>Another program holds 7480 (or 7400 to 7403 on Linux). The message names it. Do not kill it: tell the person which program it is and ask.</td>
+</tr>
+<tr id="network.no-egress">
+<td><code>network.no-egress</code></td>
+<td>error</td>
+<td>Agent, then Person</td>
+<td>Retry once. Look for a proxy (<code>HTTPS_PROXY</code>). A firewall or a VPN is the person's: report it.</td>
+</tr>
+<tr id="console.unreachable">
+<td><code>console.unreachable</code></td>
+<td>error</td>
+<td>Agent</td>
+<td>The console does not answer on <code>127.0.0.1:7480</code>. Look at the service (Linux: <code>systemctl status pinux</code>, <code>journalctl -u pinux</code>; macOS: <code>pinux machine status</code>; Windows: <code>wsl -d pinux -u root --exec journalctl -u pinux</code>) and report what it says.</td>
+</tr>
+<tr id="cell.not-installed">
+<td><code>cell.not-installed</code></td>
+<td>info</td>
+<td>Agent</td>
+<td>No cell on this machine: only the install checks ran. Nothing to fix.</td>
+</tr>
+<tr id="arch.unsupported">
+<td><code>arch.unsupported</code></td>
+<td>error</td>
+<td>—</td>
+<td>There is no release for this processor. Stop and report it.</td>
+</tr>
+<tr id="systemd.missing">
+<td><code>systemd.missing</code></td>
+<td>error</td>
+<td>Agent</td>
+<td>Linux: the system has no systemd, so this system is not supported: stop. Windows: update WSL (<code>wsl --update</code>) and run the command again.</td>
+</tr>
+<tr id="sleep.enabled">
+<td><code>sleep.enabled</code></td>
+<td>warning</td>
+<td>Person</td>
+<td>The machine suspends by itself. Turning off suspension changes the person's machine: ask first (the Windows script offers it itself).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="linux">Linux</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Level</th>
+<th>Agent</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="os.unsupported">
+<td><code>os.unsupported</code></td>
+<td>warning</td>
+<td>Agent</td>
+<td>The distribution is not tested. You may go on; tell the person.</td>
+</tr>
+<tr id="clock.unsynced">
+<td><code>clock.unsynced</code></td>
+<td>warning</td>
+<td>Agent</td>
+<td><code>sudo timedatectl set-ntp true</code>.</td>
+</tr>
+<tr id="proxy.invalid">
+<td><code>proxy.invalid</code></td>
+<td>warning</td>
+<td>Person</td>
+<td><code>HTTPS_PROXY</code> is not a valid URL. Ask what it should be, or unset it with the person's consent.</td>
+</tr>
+<tr id="proxy.in-use">
+<td><code>proxy.in-use</code></td>
+<td>info</td>
+<td>Agent</td>
+<td>Downloads go through the proxy. Nothing to do.</td>
+</tr>
+<tr id="docker.missing">
+<td><code>docker.missing</code></td>
+<td>warning, error</td>
+<td>Person</td>
+<td>Docker Engine is missing. The installer asks before it installs it; with <code>--yes</code> it does. If the person did not agree to install packages, stop before running the command. When there is no <code>apt</code>, the person installs Docker Engine.</td>
+</tr>
+<tr id="docker.unreachable">
+<td><code>docker.unreachable</code></td>
+<td>error</td>
+<td>Agent</td>
+<td><code>sudo systemctl start docker</code>, or the user is not in the <code>docker</code> group (the script runs the engine as root, so this is rare). Then run the command again.</td>
+</tr>
+<tr id="cgroups.v1">
+<td><code>cgroups.v1</code></td>
+<td>warning</td>
+<td>Agent</td>
+<td>The limits of apps are less precise. Tell the person; go on.</td>
+</tr>
+<tr id="service.inactive">
+<td><code>service.inactive</code></td>
+<td>error</td>
+<td>Agent</td>
+<td><code>sudo systemctl start pinux</code>, then <code>journalctl -u pinux</code>.</td>
+</tr>
+<tr id="data.engine.down">
+<td><code>data.engine.down</code></td>
+<td>error</td>
+<td>Agent</td>
+<td>Check Docker (<code>systemctl status docker</code>), then <code>sudo systemctl restart pinux</code>.</td>
+</tr>
+<tr id="install.no-terminal">
+<td><code>install.no-terminal</code></td>
+<td>error</td>
+<td>Agent</td>
+<td>There is no terminal and <code>--yes</code> was not given. Add <code>--yes</code>.</td>
+</tr>
+<tr id="install.no-sudo">
+<td><code>install.no-sudo</code></td>
+<td>error</td>
+<td>Person</td>
+<td>Not root and no <code>sudo</code>. Ask the person for a user with <code>sudo</code>, or to run it as root.</td>
+</tr>
+<tr id="install.declined">
+<td><code>install.declined</code></td>
+<td>error</td>
+<td>Person</td>
+<td>Docker Engine was refused. The person installs it, or agrees to let the installer do it.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="macos">macOS</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Level</th>
+<th>Agent</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="macos.old">
+<td><code>macos.old</code></td>
+<td>error</td>
+<td>Person</td>
+<td>macOS is older than 13. Updating is the person's decision.</td>
+</tr>
+<tr id="virtualization.unavailable">
+<td><code>virtualization.unavailable</code></td>
+<td>error</td>
+<td>—</td>
+<td>This Mac cannot virtualise (it may be a VM itself). Stop and report it.</td>
+</tr>
+<tr id="lima.path-too-long">
+<td><code>lima.path-too-long</code></td>
+<td>error</td>
+<td>Person</td>
+<td>The home folder path is too long for macOS' socket paths. A shorter user name is the only fix: stop and report it. The script stops before it creates anything.</td>
+</tr>
+<tr id="lima.unsigned">
+<td><code>lima.unsigned</code></td>
+<td>warning</td>
+<td>Agent</td>
+<td>The installer signs <code>limactl</code> ad-hoc itself. Nothing to do.</td>
+</tr>
+<tr id="machine.stopped">
+<td><code>machine.stopped</code></td>
+<td>warning</td>
+<td>Agent</td>
+<td><code>pinux machine start</code>.</td>
+</tr>
+<tr id="sleep.lid">
+<td><code>sleep.lid</code></td>
+<td>warning</td>
+<td>Person</td>
+<td>A laptop on battery or with the lid closed. Tell the person a laptop is not a good anchor; do not change power settings without asking.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="windows">Windows</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Level</th>
+<th>Agent</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="windows.old">
+<td><code>windows.old</code></td>
+<td>error</td>
+<td>Person</td>
+<td>Windows is older than 10 22H2. Updating is the person's decision.</td>
+</tr>
+<tr id="virtualization.disabled">
+<td><code>virtualization.disabled</code></td>
+<td>error</td>
+<td>Person</td>
+<td>Virtualisation is off in the firmware (BIOS/UEFI). <strong>Only the person can turn it on</strong>, at the machine: see <a href="#when-to-stop-and-ask-the-person">«When to stop»</a>.</td>
+</tr>
+<tr id="wsl.missing">
+<td><code>wsl.missing</code></td>
+<td>warning</td>
+<td>Person</td>
+<td>The script installs WSL and shows one UAC prompt. <strong>The person clicks it.</strong></td>
+</tr>
+<tr id="wsl.old">
+<td><code>wsl.old</code></td>
+<td>warning</td>
+<td>Agent</td>
+<td>The script runs <code>wsl --update</code> itself.</td>
+</tr>
+<tr id="wsl.reboot-pending">
+<td><code>wsl.reboot-pending</code></td>
+<td>warning</td>
+<td>Person</td>
+<td>Windows must restart. The script leaves a <code>RunOnce</code> entry that runs the same command after the person signs in. Tell the person to restart; do not restart the PC yourself.</td>
+</tr>
+<tr id="distro.conflict">
+<td><code>distro.conflict</code></td>
+<td>error</td>
+<td>Person</td>
+<td>A WSL distribution called <code>pinux</code> exists and is not ours. Never delete it. Ask the person to rename it, or run again with a different <code>PINUX_NAME</code>.</td>
+</tr>
+<tr id="localhost.unreachable">
+<td><code>localhost.unreachable</code></td>
+<td>error</td>
+<td>Agent, then Person</td>
+<td>The console answers inside WSL but not on Windows' <code>localhost</code>. Run <code>wsl --shutdown</code> and <code>pinux machine start</code>; look at <code>%USERPROFILE%\.wslconfig</code> (<code>networkingMode=mirrored</code>, <code>localhostForwarding=false</code>) and report it, but do not edit that file: it affects the person's other distributions.</td>
+</tr>
+<tr id="session.required">
+<td><code>session.required</code></td>
+<td>info</td>
+<td>Agent</td>
+<td>The cell runs only while the person is signed in. Say it at the end.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-to-stop-and-ask-the-person">When to stop and ask the person</h2>
+<p>Stop, say plainly what you need and why, and wait. Do not try to do these for the person:</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>What the person does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The set-up link (<code>url</code> of the <code>link</code> step)</td>
+<td>Opens it, names the cell, <strong>creates the passkey</strong> (Touch ID, Windows Hello, a security key) and downloads the <strong>recovery kit</strong> (a PDF with 3 parts, 2 are enough), saves its parts apart and ticks «I saved it». The console stays closed until then. Do not read, copy or store the kit.</td>
+</tr>
+<tr id="virtualization.disabled">
+<td><code>virtualization.disabled</code></td>
+<td>Turns on Intel VT-x or AMD-V/SVM in the BIOS/UEFI, at the machine, after a restart.</td>
+</tr>
+<tr>
+<td>The Windows UAC prompt (<code>wsl.missing</code>)</td>
+<td>Clicks «Yes» on the administrator prompt.</td>
+</tr>
+<tr>
+<td>A restart (<code>wsl.reboot-pending</code>)</td>
+<td>Restarts the PC and signs in.</td>
+</tr>
+<tr>
+<td>A password for <code>sudo</code></td>
+<td>Types it. An agent does not handle the person's password.</td>
+</tr>
+<tr>
+<td><code>port.taken</code>, <code>disk.low</code>, <code>memory.low</code>, <code>distro.conflict</code></td>
+<td>Decides what to stop, delete, upgrade or rename.</td>
+</tr>
+<tr>
+<td>Over SSH on a server</td>
+<td>Runs the tunnel the installer prints (<code>ssh -L 7480:127.0.0.1:7480 &lt;user&gt;@&lt;server&gt;</code>) on their own computer and opens the link there: nothing listens on a public interface.</td>
+</tr>
+<tr>
+<td>Safari on a Mac</td>
+<td>The passkey with Safari and Touch ID has not been tested by anyone: if it fails, the person opens the link in Chrome, Edge or Firefox.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limits-to-tell-the-person">Limits to tell the person</h2>
+<ul>
+<li><strong>Linux</strong> is the system recommended for an anchor. A single machine does not survive its disk: a backup (<code>pinux backup add</code>) is the person's to configure.</li>
+<li><strong>macOS</strong>: the cell runs in a Linux VM while a user is signed in; a laptop is not an anchor. Durability was measured (0 acknowledged writes lost in two runs of <code>kill -9</code>, 485 and 515 writes), not promised; Intel is not tested.</li>
+<li><strong>Windows</strong>: best effort; the cell runs only while the person is signed in. <strong>It has not been run by a person on a real PC yet</strong>: say so.</li>
+<li>The console listens only on <code>127.0.0.1:7480</code>. Nothing here sets up access from outside the machine.</li>
+<li>If the person loses the passkey and the recovery kit, there is no way back in.</li>
+</ul>
+<h2 id="check-and-uninstall">Check and uninstall</h2>
+<pre><code class="language-sh">pinux status
+pinux doctor --json
+</code></pre>
+<p>Uninstall needs the person's agreement and keeps the person's data:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>pinux export --out &lt;file.tar.gz&gt;</code>, then <code>sudo pinux uninstall --export &lt;file.tar.gz&gt;</code></td>
+<td>Removes the service, the program and the links. Keeps <code>/var/lib/pinux</code> unless <code>--delete-data</code> is added, which asks again. Docker Engine stays.</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>pinux uninstall</code> (<code>--yes</code> answers yes)</td>
+<td>Exports, copies the export to <code>~/pinux-export-&lt;date&gt;.tar.gz</code>, compares it, asks, then removes the VM, the LaunchAgent, <code>~/.pinux</code> and the <code>PATH</code> line.</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>pinux uninstall</code> (<code>--yes</code> answers yes)</td>
+<td>Exports, copies the export to <code>%USERPROFILE%\pinux-export-&lt;date&gt;.tar.gz</code>, then removes the distribution, the task and the folder. WSL stays installed.</td>
+</tr>
+</tbody>
+</table>
+<p>Never run <code>--delete-data</code>, <code>--yes</code> on <code>uninstall</code>, or <code>wsl --unregister</code> on your own initiative: they delete the person's data or machine. The person says so.</p>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pinux doctor codes</title>
+<style>:root{--fondo:#fff;--texto:#17171d;--suave:#5c5c66;--superficie:#f5f5f7;--borde:#8a8a94;--primario:#ff833b}
+@media (prefers-color-scheme:dark){:root{--fondo:#17171d;--texto:#f4f4f6;--suave:#a6a6b0;--superficie:#24252c}}
+body{margin:0 auto;max-width:52rem;padding:2rem 1.25rem 4rem;background:var(--fondo);color:var(--texto);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.9rem;line-height:1.2;border-left:.4rem solid var(--primario);padding-left:.75rem}
+h2{margin-top:2.5rem;font-size:1.35rem}h3{margin-top:1.75rem;font-size:1.1rem}
+a{color:var(--texto);text-underline-offset:.2em}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--superficie);padding:.1em .3em;border-radius:.25rem}
+pre{background:var(--superficie);padding:.9rem 1rem;border-radius:.4rem;overflow-x:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--borde);padding:.45rem .6rem;text-align:left;vertical-align:top}th{background:var(--superficie)}
+tr:target td{outline:.15rem solid var(--primario);outline-offset:-.15rem}
+</style>
+<body>
+<h1 id="pinux-doctor-codes">pinux doctor codes</h1>
+<!-- raw HTML omitted -->
+<p><code>pinux doctor</code> reports every problem with a stable code. A code never changes its name: scripts, guides and AI agents may depend on it. With <code>--json</code>, each result is one line <code>{&quot;code&quot;,&quot;level&quot;,&quot;message&quot;,&quot;fix&quot;}</code>.</p>
+<ul>
+<li><strong>Levels:</strong> <code>error</code> stops the install; <code>warning</code> is shown and the install goes on; <code>info</code> is worth knowing; <code>ok</code> is a check that passed (its code is the name of the check, such as <code>memory</code>).</li>
+<li><strong>Exit code:</strong> 1 when any result is an error, 0 when there are none or only warnings, 2 for a wrong use of the command.</li>
+<li><strong>Emitters:</strong> the Linux checks run inside <code>pinuxd doctor</code>. The macOS and Windows installer scripts (<code>deploy/install.sh</code> and <code>deploy/install.ps1</code>) emit the host codes with the same shape. A script writes a code as <code>code=&lt;code&gt;</code>, <code>code: &lt;code&gt;</code> or <code>&quot;code&quot;:&quot;&lt;code&gt;&quot;</code>, and a test fails if it writes one that is not in this table.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Level</th>
+<th>Host</th>
+<th>Emitted by</th>
+<th>What it looks at</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr id="os.unsupported">
+<td><code>os.unsupported</code></td>
+<td>warning</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>The distribution is not in the tested list (Debian 12 and 13, Ubuntu 22.04 and 24.04), or cannot be read.</td>
+<td>You can go on; it is not tested.</td>
+</tr>
+<tr id="arch.unsupported">
+<td><code>arch.unsupported</code></td>
+<td>error</td>
+<td>Linux, Windows</td>
+<td>pinuxd</td>
+<td>The architecture is neither amd64 nor arm64.</td>
+<td>There is no release for this machine.</td>
+</tr>
+<tr id="systemd.missing">
+<td><code>systemd.missing</code></td>
+<td>error</td>
+<td>Linux, Windows</td>
+<td>pinuxd</td>
+<td>systemd is not PID 1 (ignored when no service will be installed).</td>
+<td>Use a distribution with systemd.</td>
+</tr>
+<tr id="memory.low">
+<td><code>memory.low</code></td>
+<td>error, warning</td>
+<td>Linux, macOS, Windows</td>
+<td>pinuxd</td>
+<td>Total memory: error below 4 GB (3.5 GiB measured), warning below 8 GB (7 GiB measured). On macOS and Windows the installer measures the host and asks for 8 GB.</td>
+<td>More memory, or a larger VM.</td>
+</tr>
+<tr id="disk.low">
+<td><code>disk.low</code></td>
+<td>error</td>
+<td>Linux, macOS, Windows</td>
+<td>pinuxd</td>
+<td>Free space where the data lives (/var/lib by default): error below 20 GB.</td>
+<td>Free some space, or use another disk (--dir).</td>
+</tr>
+<tr id="port.taken">
+<td><code>port.taken</code></td>
+<td>error</td>
+<td>Linux, macOS, Windows</td>
+<td>pinuxd</td>
+<td>A port the cell needs on 127.0.0.1 (7400-7403 and the console, 7480) is in use. It names the program and its pid where the system tells (<code>ss -ltnp</code> on Linux, <code>lsof</code> on macOS), and says so when it does not know.</td>
+<td>Stop that program, or choose another port with --port-base or --console-port.</td>
+</tr>
+<tr id="clock.unsynced">
+<td><code>clock.unsynced</code></td>
+<td>warning</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td><code>timedatectl</code> reports the clock is not synchronised with NTP.</td>
+<td><code>sudo timedatectl set-ntp true</code>.</td>
+</tr>
+<tr id="network.no-egress">
+<td><code>network.no-egress</code></td>
+<td>error</td>
+<td>Linux, macOS, Windows</td>
+<td>pinuxd</td>
+<td>HTTPS to GitHub and to Docker Hub does not answer (HTTPS_PROXY and NO_PROXY are respected).</td>
+<td>Check the connection, the firewall or the proxy.</td>
+</tr>
+<tr id="proxy.invalid">
+<td><code>proxy.invalid</code></td>
+<td>warning</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>HTTPS_PROXY is set but is not a URL with a host.</td>
+<td>Write it as http://host:port, or unset it.</td>
+</tr>
+<tr id="proxy.in-use">
+<td><code>proxy.in-use</code></td>
+<td>info</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>Downloads go through the proxy of HTTPS_PROXY.</td>
+<td>Nothing to do.</td>
+</tr>
+<tr id="docker.missing">
+<td><code>docker.missing</code></td>
+<td>warning, error</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>Neither docker nor podman is installed. A warning from pinuxd; an error from the installer script when it cannot install Docker Engine itself (no apt).</td>
+<td>The installer offers to install Docker Engine; otherwise install it yourself.</td>
+</tr>
+<tr id="docker.unreachable">
+<td><code>docker.unreachable</code></td>
+<td>error</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>docker (or podman) exists but does not answer.</td>
+<td><code>sudo systemctl start docker</code>, or add your user to the docker group.</td>
+</tr>
+<tr id="cgroups.v1">
+<td><code>cgroups.v1</code></td>
+<td>warning</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>The system has no cgroup v2.</td>
+<td>The limits of apps are less precise.</td>
+</tr>
+<tr id="sleep.enabled">
+<td><code>sleep.enabled</code></td>
+<td>warning</td>
+<td>Linux, Windows</td>
+<td>pinuxd</td>
+<td>Automatic suspension is on (a desktop, or a PC that sleeps while plugged in).</td>
+<td>Turn it off: an anchor must not fall asleep.</td>
+</tr>
+<tr id="service.inactive">
+<td><code>service.inactive</code></td>
+<td>error</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>The node is installed but its service is not running.</td>
+<td><code>sudo systemctl start pinux</code>, and <code>journalctl -u pinux</code>.</td>
+</tr>
+<tr id="data.engine.down">
+<td><code>data.engine.down</code></td>
+<td>error</td>
+<td>Linux</td>
+<td>pinuxd</td>
+<td>A data engine does not accept connections. The engine (today postgres) is named in the message, never in the code.</td>
+<td>Check Docker and the node log; restart the service.</td>
+</tr>
+<tr id="console.unreachable">
+<td><code>console.unreachable</code></td>
+<td>error</td>
+<td>Linux, macOS, Windows</td>
+<td>pinuxd</td>
+<td>The console does not answer on 127.0.0.1:7480.</td>
+<td>Check the service and its log.</td>
+</tr>
+<tr id="cell.not-installed">
+<td><code>cell.not-installed</code></td>
+<td>info</td>
+<td>Linux, macOS</td>
+<td>pinuxd</td>
+<td>No node of the cell lives on this machine, so only the install checks ran.</td>
+<td>Install it, or use --stage install.</td>
+</tr>
+<tr id="install.checksum-mismatch">
+<td><code>install.checksum-mismatch</code></td>
+<td>error</td>
+<td>Linux, macOS, Windows</td>
+<td>installer script</td>
+<td>The downloaded archive does not match the SHA-256 written inside the script, or the script has no sums. Nothing is unpacked.</td>
+<td>Run the command again; if it repeats, tell us.</td>
+</tr>
+<tr id="install.version-unknown">
+<td><code>install.version-unknown</code></td>
+<td>error</td>
+<td>Linux, Windows</td>
+<td>installer script</td>
+<td><code>--version</code> names a version other than the one the script carries sums for.</td>
+<td>Use the install.sh published with that version.</td>
+</tr>
+<tr id="install.no-terminal">
+<td><code>install.no-terminal</code></td>
+<td>error</td>
+<td>Linux</td>
+<td>installer script</td>
+<td>There is no terminal to ask questions and <code>--yes</code> was not given.</td>
+<td>Add <code>--yes</code>: `curl -fsSL <!-- raw HTML omitted -->/install.sh</td>
+</tr>
+<tr id="install.no-sudo">
+<td><code>install.no-sudo</code></td>
+<td>error</td>
+<td>Linux</td>
+<td>installer script</td>
+<td>Not root, and sudo is missing or did not give administrator rights.</td>
+<td>Run it as root, or as a user with sudo.</td>
+</tr>
+<tr id="install.declined">
+<td><code>install.declined</code></td>
+<td>error</td>
+<td>Linux</td>
+<td>installer script</td>
+<td>Docker Engine is missing and the person chose not to install it.</td>
+<td>Install Docker Engine yourself and run the command again.</td>
+</tr>
+<tr id="install.step-failed">
+<td><code>install.step-failed</code></td>
+<td>error</td>
+<td>Linux, macOS, Windows</td>
+<td>installer script</td>
+<td>A step of the installer failed (a package, the files, <code>pinuxd init</code>); its last output is shown.</td>
+<td>Fix the cause and run the command again: it continues where it stopped.</td>
+</tr>
+<tr id="macos.old">
+<td><code>macos.old</code></td>
+<td>error</td>
+<td>macOS</td>
+<td>installer script</td>
+<td>macOS older than 13.</td>
+<td>Update macOS, or use a Linux machine or a server.</td>
+</tr>
+<tr id="virtualization.unavailable">
+<td><code>virtualization.unavailable</code></td>
+<td>error</td>
+<td>macOS</td>
+<td>installer script</td>
+<td><code>kern.hv_support</code> is 0 (for example, the Mac is already a VM without nested virtualisation).</td>
+<td>Use another machine.</td>
+</tr>
+<tr id="lima.path-too-long">
+<td><code>lima.path-too-long</code></td>
+<td>error</td>
+<td>macOS</td>
+<td>installer script</td>
+<td>The folder for Lima's sockets (<code>~/.pinux/lima-home</code>) is so long that macOS refuses the socket paths (104 characters at most).</td>
+<td>Use a shorter user name or home folder.</td>
+</tr>
+<tr id="lima.unsigned">
+<td><code>lima.unsigned</code></td>
+<td>warning</td>
+<td>macOS</td>
+<td>installer script</td>
+<td><code>limactl</code> lacks the virtualisation entitlement.</td>
+<td>The installer signs it ad-hoc by itself.</td>
+</tr>
+<tr id="machine.stopped">
+<td><code>machine.stopped</code></td>
+<td>warning</td>
+<td>macOS, Windows</td>
+<td>installer script</td>
+<td>The VM is not running.</td>
+<td><code>pinux machine start</code>.</td>
+</tr>
+<tr id="sleep.lid">
+<td><code>sleep.lid</code></td>
+<td>warning</td>
+<td>macOS</td>
+<td>installer script</td>
+<td>A laptop on battery, or with the lid closed and no external display.</td>
+<td>A laptop is not a good anchor.</td>
+</tr>
+<tr id="windows.old">
+<td><code>windows.old</code></td>
+<td>error</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>Windows older than 10 22H2.</td>
+<td>Update Windows, or use a Linux machine or a server.</td>
+</tr>
+<tr id="virtualization.disabled">
+<td><code>virtualization.disabled</code></td>
+<td>error</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>Virtualisation is off in the firmware.</td>
+<td>Turn it on in the BIOS/UEFI (VT-x, AMD-V or SVM).</td>
+</tr>
+<tr id="wsl.missing">
+<td><code>wsl.missing</code></td>
+<td>warning</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>WSL is not installed.</td>
+<td>The installer installs it (it asks for administrator rights).</td>
+</tr>
+<tr id="wsl.old">
+<td><code>wsl.old</code></td>
+<td>warning</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>WSL is older than the minimum.</td>
+<td>The installer runs <code>wsl --update</code>.</td>
+</tr>
+<tr id="wsl.reboot-pending">
+<td><code>wsl.reboot-pending</code></td>
+<td>warning</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>Windows must restart.</td>
+<td>Restart and sign in: the command goes on by itself.</td>
+</tr>
+<tr id="distro.conflict">
+<td><code>distro.conflict</code></td>
+<td>error</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>A <code>pinux</code> distribution already exists and is not ours.</td>
+<td>Rename it, or choose another one with --name.</td>
+</tr>
+<tr id="localhost.unreachable">
+<td><code>localhost.unreachable</code></td>
+<td>error</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>The console answers inside WSL but not on Windows' localhost.</td>
+<td>The guide gives the steps.</td>
+</tr>
+<tr id="session.required">
+<td><code>session.required</code></td>
+<td>info</td>
+<td>Windows</td>
+<td>installer script</td>
+<td>The cell runs only while the user is signed in.</td>
+<td>Use a Linux machine or a server for a real anchor.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

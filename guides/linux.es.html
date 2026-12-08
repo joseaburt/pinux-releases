@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar pinux en Linux</title>
+<style>:root{--fondo:#fff;--texto:#17171d;--suave:#5c5c66;--superficie:#f5f5f7;--borde:#8a8a94;--primario:#ff833b}
+@media (prefers-color-scheme:dark){:root{--fondo:#17171d;--texto:#f4f4f6;--suave:#a6a6b0;--superficie:#24252c}}
+body{margin:0 auto;max-width:52rem;padding:2rem 1.25rem 4rem;background:var(--fondo);color:var(--texto);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.9rem;line-height:1.2;border-left:.4rem solid var(--primario);padding-left:.75rem}
+h2{margin-top:2.5rem;font-size:1.35rem}h3{margin-top:1.75rem;font-size:1.1rem}
+a{color:var(--texto);text-underline-offset:.2em}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--superficie);padding:.1em .3em;border-radius:.25rem}
+pre{background:var(--superficie);padding:.9rem 1rem;border-radius:.4rem;overflow-x:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--borde);padding:.45rem .6rem;text-align:left;vertical-align:top}th{background:var(--superficie)}
+tr:target td{outline:.15rem solid var(--primario);outline-offset:-.15rem}
+</style>
+<body>
+<h1 id="instalar-pinux-en-linux">Instalar pinux en Linux</h1>
+<!-- raw HTML omitted -->
+<p>Esta guía instala la célula de pinux en un equipo Linux que se queda encendido: un mini PC, un servidor en tu oficina o una máquina virtual en la UE. Es el sistema recomendado para un ancla de verdad. Tarda unos minutos y no hace falta saber de Linux más que abrir una terminal.</p>
+<h2 id="qu-necesitas">Qué necesitas</h2>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Mínimo</th>
+<th>Recomendado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sistema</td>
+<td>Debian 12 o 13, o Ubuntu 22.04 o 24.04, con systemd</td>
+<td>Debian 13</td>
+</tr>
+<tr>
+<td>Procesador</td>
+<td>amd64 o arm64</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Memoria</td>
+<td>4 GB</td>
+<td>8 GB</td>
+</tr>
+<tr>
+<td>Disco libre</td>
+<td>20 GB</td>
+<td>60 GB o más</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>Salida a internet por HTTPS (GitHub y Docker Hub)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Permisos</td>
+<td>Ser <code>root</code>, o un usuario que pueda usar <code>sudo</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>No hace falta instalar nada antes: si falta Docker, el instalador lo ofrece y espera tu respuesta. No usa Docker Desktop.</p>
+<h2 id="el-comando">El comando</h2>
+<p>Abre una terminal en el equipo y pega:</p>
+<pre><code class="language-sh">curl -fsSL https://joseaburt.github.io/pinux-releases/install.sh | sh
+</code></pre>
+<ul>
+<li>Si te pregunta algo, contesta en la terminal. Funciona aunque el comando llegue por una tubería.</li>
+<li>Sin terminal (un servidor que arranca solo, un agente de IA): añade <code>--yes</code>, que responde que sí a todo: <code>curl -fsSL https://joseaburt.github.io/pinux-releases/install.sh | sh -s -- --yes</code>.</li>
+<li>Para fijar una versión: <code>--version vX.Y.Z</code>, con el <code>install.sh</code> publicado con esa versión.</li>
+</ul>
+<p>El script lleva escritas las sumas de control de los archivos de su versión. Si lo descargado no coincide, para y no instala nada.</p>
+<h2 id="qu-vas-a-ver">Qué vas a ver</h2>
+<p>Cada paso sale en una línea con una marca (<code>✓</code> bien, <code>!</code> aviso, <code>✗</code> error). En orden:</p>
+<ol>
+<li><strong>Permisos.</strong> Dice lo que va a hacer con <code>sudo</code> (paquetes, servicio, carpetas) y pide tu contraseña una sola vez.</li>
+<li><strong>Sistema.</strong> Comprueba la distribución, el procesador, systemd y la memoria.</li>
+<li><strong>Descarga.</strong> Baja el programa de tu arquitectura y comprueba su suma de control.</li>
+<li><strong>Comprobaciones.</strong> Es <code>pinux doctor</code> antes de instalar: un error para el instalador; un aviso se muestra y sigue.</li>
+<li><strong>Docker Engine.</strong> Si ya hay uno que responde, lo usa. Si no, te pregunta si lo instala del repositorio de tu distribución.</li>
+<li><strong>Archivos.</strong> El programa va a <code>/opt/pinux</code>, la configuración a <code>/etc/pinux</code> y los datos a <code>/var/lib/pinux</code>.</li>
+<li><strong>La célula.</strong> Crea sus claves, instala el servicio de systemd, descarga la base de datos y arranca. La consola queda abierta <strong>solo en <code>127.0.0.1:7480</code></strong>, no en la red.</li>
+<li><strong>El enlace.</strong> Imprime un enlace de un solo uso, <code>http://localhost:7480/setup#…</code>.</li>
+</ol>
+<p>Si el equipo tiene escritorio, el navegador se abre solo. En un servidor, el instalador imprime también el túnel para abrirlo desde tu ordenador:</p>
+<pre><code class="language-sh">ssh -L 7480:127.0.0.1:7480 &lt;usuario&gt;@&lt;servidor&gt;
+# y en el navegador de tu ordenador: http://localhost:7480/setup#&lt;el resto del enlace&gt;
+</code></pre>
+<p>En el navegador:</p>
+<ol>
+<li>Escribe el nombre de la célula y tu nombre y correo.</li>
+<li>Crea tu passkey (huella, PIN o llave de seguridad).</li>
+<li>Descarga el <strong>kit de recuperación</strong>: un PDF con 3 partes, y bastan 2 para recuperar la célula. Imprímelo y guarda las partes en sitios distintos.</li>
+<li>Marca «Lo he guardado». Hasta entonces la consola no se abre.</li>
+</ol>
+<p>El enlace sirve una sola vez. Si lo pierdes, <code>sudo pinux setup-link</code> imprime otro.</p>
+<p>Si algo se corta (te quedas sin red, se apaga el equipo), <strong>repite el mismo comando</strong>: el progreso se guarda en <code>/var/lib/pinux/install.state</code> y continúa donde se quedó.</p>
+<h2 id="qu-hacer-con-cada-aviso">Qué hacer con cada aviso</h2>
+<p>Cada problema sale con un código que no cambia. Con <code>pinux doctor</code> puedes repetir las comprobaciones cuando quieras; con <code>--json</code> salen en un formato para programas.</p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Qué significa</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr id="os.unsupported">
+<td><code>os.unsupported</code></td>
+<td>Tu distribución no está en la lista probada (Debian 12 y 13, Ubuntu 22.04 y 24.04).</td>
+<td>Es un aviso: puedes seguir, pero no está probado.</td>
+</tr>
+<tr id="arch.unsupported">
+<td><code>arch.unsupported</code></td>
+<td>El procesador no es amd64 ni arm64.</td>
+<td>No hay versión para esta máquina. Usa otra.</td>
+</tr>
+<tr id="systemd.missing">
+<td><code>systemd.missing</code></td>
+<td>El sistema no usa systemd, y pinux lo necesita para el servicio.</td>
+<td>Usa una distribución con systemd.</td>
+</tr>
+<tr id="memory.low">
+<td><code>memory.low</code></td>
+<td>Hay menos de 4 GB de memoria (error) o menos de 8 GB (aviso).</td>
+<td>Añade memoria o usa una máquina mayor. Con 4 GB funciona; con 8 GB tienes margen para las apps.</td>
+</tr>
+<tr id="disk.low">
+<td><code>disk.low</code></td>
+<td>Hay menos de 20 GB libres donde van los datos.</td>
+<td>Libera espacio, o elige otro disco con <code>--dir</code>.</td>
+</tr>
+<tr id="port.taken">
+<td><code>port.taken</code></td>
+<td>Otro programa usa un puerto que la célula necesita (7400 a 7403 y 7480). El mensaje dice cuál.</td>
+<td>Páralo, o elige otro puerto con <code>--port-base</code> o <code>--console-port</code>.</td>
+</tr>
+<tr id="clock.unsynced">
+<td><code>clock.unsynced</code></td>
+<td>El reloj no está sincronizado.</td>
+<td>Aviso. Ejecuta <code>sudo timedatectl set-ntp true</code>.</td>
+</tr>
+<tr id="network.no-egress">
+<td><code>network.no-egress</code></td>
+<td>No hay conexión HTTPS a GitHub o a Docker Hub.</td>
+<td>Revisa la conexión, el cortafuegos o el proxy. Si usas proxy, define <code>HTTPS_PROXY</code>.</td>
+</tr>
+<tr id="proxy.invalid">
+<td><code>proxy.invalid</code></td>
+<td><code>HTTPS_PROXY</code> no es una dirección válida.</td>
+<td>Escríbela como <code>http://servidor:puerto</code>, o quítala.</td>
+</tr>
+<tr id="proxy.in-use">
+<td><code>proxy.in-use</code></td>
+<td>Las descargas pasan por tu proxy.</td>
+<td>Nada: es información.</td>
+</tr>
+<tr id="docker.missing">
+<td><code>docker.missing</code></td>
+<td>No hay Docker ni Podman.</td>
+<td>El instalador ofrece instalar Docker Engine. Si no puede (sin <code>apt</code>), instálalo tú.</td>
+</tr>
+<tr id="docker.unreachable">
+<td><code>docker.unreachable</code></td>
+<td>Docker está instalado pero no responde.</td>
+<td><code>sudo systemctl start docker</code>, o añade tu usuario al grupo <code>docker</code>.</td>
+</tr>
+<tr id="cgroups.v1">
+<td><code>cgroups.v1</code></td>
+<td>El sistema no tiene cgroup v2.</td>
+<td>Aviso: los límites de las apps son menos precisos.</td>
+</tr>
+<tr id="sleep.enabled">
+<td><code>sleep.enabled</code></td>
+<td>El equipo se suspende solo.</td>
+<td>Desactiva la suspensión: un ancla no debe dormirse.</td>
+</tr>
+<tr id="service.inactive">
+<td><code>service.inactive</code></td>
+<td>pinux está instalado pero su servicio no corre.</td>
+<td><code>sudo systemctl start pinux</code>; si falla, mira <code>journalctl -u pinux</code>.</td>
+</tr>
+<tr id="data.engine.down">
+<td><code>data.engine.down</code></td>
+<td>La base de datos no acepta conexiones.</td>
+<td>Comprueba Docker (<code>sudo systemctl status docker</code>) y reinicia con <code>sudo systemctl restart pinux</code>.</td>
+</tr>
+<tr id="console.unreachable">
+<td><code>console.unreachable</code></td>
+<td>La consola no responde en <code>127.0.0.1:7480</code>.</td>
+<td>Mira el servicio y su registro: <code>sudo systemctl status pinux</code> y <code>journalctl -u pinux</code>.</td>
+</tr>
+<tr id="cell.not-installed">
+<td><code>cell.not-installed</code></td>
+<td>No hay ninguna célula en esta máquina; solo corrieron las comprobaciones previas.</td>
+<td>Instálala, o ignóralo si solo querías comprobar la máquina.</td>
+</tr>
+<tr id="install.checksum-mismatch">
+<td><code>install.checksum-mismatch</code></td>
+<td>Lo descargado no coincide con la suma de control. No se instaló nada.</td>
+<td>Repite el comando. Si vuelve a salir, avísanos: no sigas.</td>
+</tr>
+<tr id="install.version-unknown">
+<td><code>install.version-unknown</code></td>
+<td>Pediste una versión distinta de la del script.</td>
+<td>Usa el <code>install.sh</code> publicado con esa versión.</td>
+</tr>
+<tr id="install.no-terminal">
+<td><code>install.no-terminal</code></td>
+<td>No hay terminal para preguntar y no pusiste <code>--yes</code>.</td>
+<td>Añade <code>--yes</code> al comando.</td>
+</tr>
+<tr id="install.no-sudo">
+<td><code>install.no-sudo</code></td>
+<td>No eres <code>root</code> y <code>sudo</code> falta o no te dio permisos.</td>
+<td>Ejecuta el comando como <code>root</code> o con un usuario que use <code>sudo</code>.</td>
+</tr>
+<tr id="install.declined">
+<td><code>install.declined</code></td>
+<td>Respondiste que no a instalar Docker Engine y la célula lo necesita.</td>
+<td>Instala Docker Engine tú y repite el comando.</td>
+</tr>
+<tr id="install.step-failed">
+<td><code>install.step-failed</code></td>
+<td>Falló un paso (un paquete, los archivos, la puesta en marcha). Se muestran sus últimas líneas.</td>
+<td>Arregla la causa que dicen y repite el comando: continúa donde se quedó.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="comprobar-que-va-bien">Comprobar que va bien</h2>
+<pre><code class="language-sh">pinux status    # nodos, apps y alertas
+pinux doctor    # las comprobaciones, con su código
+</code></pre>
+<p>Actualizar: <code>pinux upgrade</code> (comprueba la firma de la versión con las claves que lleva el programa).</p>
+<h2 id="desinstalar">Desinstalar</h2>
+<p>Primero exporta la célula; pinux no borra nada sin esa copia:</p>
+<pre><code class="language-sh">pinux export --out ~/pinux-export.tar.gz
+sudo pinux uninstall --export ~/pinux-export.tar.gz
+</code></pre>
+<ul>
+<li>Para el servicio y quita <code>/opt/pinux</code> y los enlaces.</li>
+<li><strong>Conserva tus datos</strong> en <code>/var/lib/pinux</code>. Para borrarlos también, añade <code>--delete-data</code>: lo vuelve a preguntar.</li>
+<li><strong>Docker Engine se queda instalado</strong> y el comando lo dice.</li>
+<li>Si vuelves a instalar, la célula vuelve con sus datos.</li>
+</ul>
+<h2 id="lmites">Límites</h2>
+<ul>
+<li><strong>Una sola máquina no sobrevive a su disco.</strong> Con un solo equipo, si el disco muere, los datos se recuperan de una copia que tú configures (<code>pinux backup add</code>). Con dos máquinas y un testigo hay alta disponibilidad (documento 14 de la arquitectura).</li>
+<li><strong>pinux no protege un equipo con otros usuarios que no son de fiar.</strong> Quien tenga <code>root</code> en la máquina tiene la célula.</li>
+<li><strong>La consola solo escucha en <code>127.0.0.1</code>.</strong> El acceso del equipo desde fuera de esa máquina se configura aparte (<code>pinux edge add …</code>) y no lo hace este instalador.</li>
+<li><strong>El instalador no instala copias de seguridad.</strong> Si pierdes el kit de recuperación y la passkey, no hay forma de entrar: guarda al menos 2 de las 3 partes del kit.</li>
+<li>Las sumas de control prueban que lo descargado es la versión publicada, no que la versión sea segura: quien publica tiene la clave que la firma.</li>
+</ul>
+</body>
+</html>
